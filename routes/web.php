@@ -28,7 +28,9 @@ use App\Http\Controllers\ConsentController;
 Route::get('/', function () {
     return redirect()->route('ideas.index');
 });
-
+Route::get('/dashboard', function () {
+    return redirect()->route('ideas.index');
+});
 // ------------- Protected routes (authentication required) -------------
 Route::middleware(['auth'])->group(function () {
 
