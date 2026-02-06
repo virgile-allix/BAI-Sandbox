@@ -2,8 +2,8 @@
 
 return [
 
-    'failed' => 'These credentials do not match our records.',
-    'password' => 'The provided password is incorrect.',
-    'throttle' => 'Too many login attempts. Please try again in :minutes minute(s).',
+    'failed' => 'Identifiants incorrects.',
+    'password' => 'Identifiants incorrects.',
+    'throttle' => "Trop de tentatives. Veuillez r\u{00E9}essayer dans :minutes minute(s).",
 
 ];
