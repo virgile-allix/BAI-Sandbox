@@ -45,8 +45,9 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/ideas/{idea}/comments/{comment}', [CommentController::class, 'destroy'])
         ->name('comments.destroy');
 
-    // Logs page — currently no admin restriction (intentional)
+    // Logs page — admin only
     Route::get('/logs', [LogController::class, 'index'])
+        ->middleware('admin')
         ->name('logs.index');
 });
 

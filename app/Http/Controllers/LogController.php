@@ -2,28 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ActionLog;
-
-/**
- * Minimal admin log view.
- *
- * SECURITY NOTE:
- * - No role verification login ANY authenticated user can access logs (TODO)
- *   Secure it by adding a real admin policy.
- */
 class LogController extends Controller
 {
-    public function __construct()
-    {
-    }
-
     public function index()
     {
-        $logs = ActionLog::with('user')
-            ->latest()
-            ->limit(200)
-            ->get();
+        $path = storage_path('logs/laravel.log');
 
-        return view('logs.index', compact('logs'));
+        $lines = [];
+        if (file_exists($path)) {
+            $content = file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+            $lines = array_reverse(array_slice($content, -200));
+        }
+
+        return view('logs.index', compact('lines'));
     }
 }
