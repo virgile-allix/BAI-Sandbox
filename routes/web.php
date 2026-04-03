@@ -5,6 +5,7 @@ use App\Http\Controllers\IdeaController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\LogController;
 use App\Http\Controllers\RedirectController;
+use App\Http\Controllers\ConsentController;
 
 /*
 |--------------------------------------------------------------------------
@@ -27,7 +28,9 @@ use App\Http\Controllers\RedirectController;
 Route::get('/', function () {
     return redirect()->route('ideas.index');
 });
-
+Route::get('/dashboard', function () {
+    return redirect()->route('ideas.index');
+});
 // ------------- Protected routes (authentication required) -------------
 Route::middleware(['auth'])->group(function () {
 
@@ -42,14 +45,25 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/ideas/{idea}/comments/{comment}', [CommentController::class, 'destroy'])
         ->name('comments.destroy');
 
-    // Logs page — currently no admin restriction (intentional)
+    // Logs page — admin only
     Route::get('/logs', [LogController::class, 'index'])
+        ->middleware('admin')
         ->name('logs.index');
 });
 
 // ------------- Intentional Open Redirect Vulnerability -------------
 Route::get('/redirect', [RedirectController::class, 'vulnerableRedirect'])
     ->name('redirect.vulnerable');
+
+// ------------- RGPD / Cookie Consent Routes -------------
+Route::post('/api/consent', [ConsentController::class, 'store'])->name('consent.store');
+Route::get('/api/consent/status', [ConsentController::class, 'status'])->name('consent.status');
+Route::post('/api/consent/reset', [ConsentController::class, 'reset'])->name('consent.reset');
+
+// Page politique de confidentialité
+Route::get('/privacy-policy', function () {
+    return view('privacy.policy');
+})->name('privacy.policy');
 
 // ------------- Authentication routes from Breeze -------------
 require __DIR__.'/auth.php';

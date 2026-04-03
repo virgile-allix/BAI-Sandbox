@@ -10,10 +10,10 @@
     <title>Sandbox</title>
 
     {{-- Tailwind (from Breeze build) --}}
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/css/cookie-banner.css', 'resources/js/cookie-banner.js', 'resources/css/footer.css'])
 </head>
 
-<body class="bg-gray-100">
+<body class="bg-gray-100 min-h-screen flex flex-col">
 
 {{-- Top navigation bar --}}
 <nav class="bg-white shadow mb-6">
@@ -44,9 +44,15 @@
 </nav>
 
 {{-- Main content section --}}
-<main class="max-w-7xl mx-auto px-4">
+<main class="flex-grow max-w-7xl mx-auto px-4 mb-6 w-full">
     @yield('content')
 </main>
+
+{{-- Footer --}}
+<x-footer />
+
+{{-- Cookie Banner --}}
+<x-cookie-banner />
 
 </body>
 </html>
