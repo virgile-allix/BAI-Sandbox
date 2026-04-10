@@ -52,4 +52,14 @@ class User extends Authenticatable
     {
         return $this->is_admin;
     }
+
+    public function ideas()
+    {
+        return $this->hasMany(\App\Models\Idea::class);
+    }
+
+    public function comments()
+    {
+        return $this->hasMany(\App\Models\Comment::class);
+    }
 }

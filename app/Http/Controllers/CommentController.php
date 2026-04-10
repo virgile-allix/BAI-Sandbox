@@ -2,54 +2,77 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Idea;
 use App\Models\Comment;
+use App\Models\Idea;
+use App\Services\Logging\ActionLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-/**
- * Controller responsible for comments on ideas.
- *
- * NOTE:
- * - No validation (TODO)
- * - No limit per user (add max 3 comments per idea) (TODO)
- * - No authorization on delete (TODO secure)
- */
 class CommentController extends Controller
 {
-    public function __construct()
+    public function __construct(private ActionLogService $logger)
     {
     }
 
-    /**
-     * Store a new comment for an idea.
-     */
     public function store(Request $request, Idea $idea)
     {
-        Comment::create([
-            'idea_id'     => $idea->id,
-            'user_id'     => Auth::id(),
-            'description' => $request->input('description'), // XSS vulnerable
+        $request->validate([
+            'description' => ['required', 'string', 'max:2000'],
         ]);
 
-        return redirect()
-            ->route('ideas.show', $idea)
-            ->with('status', 'Comment added.');
+        // Limite : maximum 3 commentaires par jour par utilisateur
+        $todayCount = Comment::where('user_id', Auth::id())
+            ->whereDate('created_at', today())
+            ->count();
+
+        if ($todayCount >= 3) {
+            return back()->withErrors([
+                'description' => 'Vous ne pouvez pas poster plus de 3 commentaires par jour.',
+            ])->withInput();
+        }
+
+        $comment = Comment::create([
+            'idea_id'     => $idea->id,
+            'user_id'     => Auth::id(),
+            'description' => $request->input('description'),
+        ]);
+
+        $this->logger->log(Auth::id(), 'Création commentaire', $idea->id, $comment->id, null, null, $request);
+
+        return redirect()->route('ideas.show', $idea)->with('status', 'Commentaire ajouté.');
     }
 
-    /**
-     * Remove a comment.
-     *
-     * NOTE:
-     * - No authorization check ANY user can delete ANY comment (TODO)
-     */
+    public function edit(Idea $idea, Comment $comment)
+    {
+        $this->authorize('update', $comment);
+        return view('comments.edit', compact('idea', 'comment'));
+    }
+
+    public function update(Request $request, Idea $idea, Comment $comment)
+    {
+        $this->authorize('update', $comment);
+
+        $request->validate([
+            'description' => ['required', 'string', 'max:2000'],
+        ]);
+
+        $comment->update([
+            'description' => $request->input('description'),
+        ]);
+
+        $this->logger->log(Auth::id(), 'Modification commentaire', $idea->id, $comment->id, null, null, $request);
+
+        return redirect()->route('ideas.show', $idea)->with('status', 'Commentaire modifié.');
+    }
+
     public function destroy(Idea $idea, Comment $comment)
     {
         $this->authorize('delete', $comment);
+        $commentId = $comment->id;
         $comment->delete();
 
-        return redirect()
-            ->route('ideas.show', $idea)
-            ->with('status', 'Comment deleted.');
+        $this->logger->log(Auth::id(), 'Suppression commentaire', $idea->id, $commentId, null, null, request());
+
+        return redirect()->route('ideas.show', $idea)->with('status', 'Commentaire supprimé.');
     }
 }

@@ -20,11 +20,13 @@
     <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between">
 
         <div class="flex space-x-4">
-            <a href="{{ route('ideas.index') }}" class="font-bold">Ideas</a>
-            <a href="{{ route('logs.index') }}">Logs</a>
-            <a href="{{ route('redirect.vulnerable', ['url' => 'https://google.com']) }}">
-                Open Redirect Test
-            </a>
+            <a href="{{ route('ideas.index') }}" class="font-bold">Idées</a>
+            @auth
+                @if(auth()->user()->isAdmin())
+                    <a href="{{ route('logs.index') }}">Logs</a>
+                    <a href="{{ route('admin.users.index') }}">Utilisateurs</a>
+                @endif
+            @endauth
         </div>
 
         <div class="flex space-x-4">
